@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beautiful Calculator & Age Calculator</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #0d1b2a;
+        color: white;
+        font-family: "Poppins", sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* === HEADER SECTION === */
+    .header {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    h1 {
+        color: #5dade2;
+        font-size: 2.2rem;
+        margin: 0;
+    }
+
+    h2 {
+        color: #0008ff;
+        margin: 5px 0 20px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    /* === LEFT SIDEBAR === */
+    .sidebar {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .profile-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 2px solid #5dade2;
+        box-shadow: 0 0 10px #5dade2;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .profile-img:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px #74c0fc;
+    }
+
+    .name {
+        color: #00eeff;
+        font-size: 1rem;
+        font-weight: bold;
+        margin-top: 5px;
+        text-align: center;
+    }
+
+    .calendar-btn {
+        background: #1b263b;
+        color: #5dade2;
+        border: 2px solid #5dade2;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        width: 120px;
+        text-align: center;
+    }
+
+    .calendar-btn:hover {
+        background-color: #5dade2;
+        color: #000;
+        box-shadow: 0 0 15px #5dade2;
+        transform: scale(1.05);
+    }
+
+    /* === RIGHT BUTTON === */
+    .toggle-btn {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        background: #1b263b;
+        color: #5dade2;
+        border: 2px solid #5dade2;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        z-index: 3;
+    }
+
+    .calendar-move {
+        position: absolute;
+        top: 70px;
+        right: 40px;
+        background: #1b263b;
+        color: #5dade2;
+        border: 2px solid #5dade2;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        z-index: 3;
+    }
+
+    .toggle-btn:hover,
+    .calendar-move:hover {
+        background-color: #5dade2;
+        color: #000;
+        box-shadow: 0 0 15px #5dade2;
+        transform: scale(1.05);
+    }
+
+    /* === MAIN AREA === */
+    .calculator-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-grow: 1;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .calculator, .age-calculator {
+        background-color: #1b263b;
+        border: 2px solid #5dade2;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 0 25px rgba(93, 173, 226, 0.3);
+        width: 340px;
+        transition: all 0.6s ease;
+    }
+
+    .calculator { transform: translateX(0); opacity: 1; }
+    .age-calculator { position: absolute; transform: translateX(120%); opacity: 0; }
+    .age-calculator.active { transform: translateX(0); opacity: 1; }
+    .calculator.hide { transform: translateX(-120%); opacity: 0; }
+
+    .display {
+        width: 100%;
+        height: 60px;
+        background-color: #0a192f;
+        color: #2200ff;
+        font-size: 1.6rem;
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        padding: 10px;
+        text-align: right;
+        outline: none;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    button {
+        background-color: #1b263b;
+        color: #fff;
+        font-size: 1.1rem;
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s ease-in-out;
+        box-shadow: 0 4px 0 #0a192f;
+    }
+
+    button:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #0a192f;
+    }
+
+    button:hover {
+        background-color: #0033ff;
+        color: #000;
+        box-shadow: 0 0 15px #3300ff;
+    }
+
+    .equal, .clear-btn {
+        background-color: #5dade2;
+        color: #000;
+        font-weight: bold;
+    }
+
+    .equal:hover, .clear-btn:hover {
+        background-color: #74c0fc;
+        transform: scale(1.1);
+    }
+
+    .age-calculator input {
+        width: 90%;
+        padding: 10px;
+        margin: 15px 0;
+        border-radius: 8px;
+        border: none;
+        background-color: #0a192f;
+        color: #0400ff;
+        text-align: center;
+        font-size: 1rem;
+        outline: none;
+    }
+
+    .age-btn {
+        background-color: #5dade2;
+        color: #000;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .age-btn:hover {
+        background-color: #74c0fc;
+        transform: scale(1.05);
+        box-shadow: 0 0 10px #74c0fc;
+    }
+
+    .age-result {
+        margin-top: 15px;
+        color: #0044ff;
+        font-size: 1rem;
+    }
+
+    .today-date {
+        text-align: center;
+        color: #2200ff;
+        font-size: 1rem;
+        margin-bottom: 15px;
+        z-index: 2;
+    }
+
+    @media (max-width: 768px) {
+        h1 { font-size: 1.8rem; }
+        .calculator, .age-calculator { width: 90%; }
+        .toggle-btn { right: 20px; top: 15px; padding: 8px 14px; }
+        .calendar-move { right: 20px; top: 60px; padding: 8px 14px; }
+    }
+</style>
+</head>
+<body>
+
+<canvas id="wave"></canvas>
+
+<!-- LEFT SIDEBAR -->
+<div class="sidebar">
+    <a id="profileLink" href="https://syed-amin.github.io/portfolio-Syed-Amin/" target="_blank"
+      rel="noopener noreferrer">
+      <img src="profile.jpg" alt="Your Profile">
+    </a>
+    <div class="name">Syed Amin</div>
+</div>
+
+<!-- HEADER -->
+ <div>
+       <a href="https://syed-amin.github.io/Calendar-And-Clock/" target="_blank">
+    <button class="calendar-move">Calendar</button>
+</a>
+
+</div>
+
+<div class="header">
+    <h1>2025 Calculator</h1>
+    <button class="toggle-btn" onclick="toggleAgeCalculator()">Age Calculator</button>
+    
+</div>
+
+
+
+
+<!-- MAIN CALCULATOR -->
+<div class="calculator-container">
+    <div class="calculator" id="calc1">
+        <input type="text" id="display1" class="display" readonly>
+        <div class="buttons">
+            <button class="clear-btn" onclick="clearDisplay()">C</button>
+            <button onclick="append('%')">%</button>
+            <button onclick="append('(')">(</button>
+            <button onclick="append(')')">)</button>
+
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button onclick="append('/')">÷</button>
+
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button onclick="append('*')">×</button>
+
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button onclick="append('-')">−</button>
+
+            <button onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+            <button onclick="append('+')">+</button>
+
+            <button onclick="append('Math.sin(')">sin</button>
+            <button onclick="append('Math.cos(')">cos</button>
+            <button onclick="append('Math.tan(')">tan</button>
+            <button onclick="backspace()">⌫</button>
+        </div>
+    </div>
+
+    <div class="age-calculator" id="ageCalc">
+        <h2 style="color:#5dade2;">Age Calculator</h2>
+        <input type="date" id="birthDate">
+        <button class="age-btn" onclick="calculateAge()">Calculate Age</button>
+        <div class="age-result" id="ageResult"></div>
+        <div class="age-result" id="nextBirthday"></div>
+    </div>
+</div>
+
+<div class="today-date" id="today-date"></div>
+
+<script>
+/* ==== Calculator Logic ==== */
+const display = document.getElementById("display1");
+function append(value) { display.value += value; }
+function clearDisplay() { display.value = ""; }
+function backspace() { display.value = display.value.slice(0, -1); }
+function calculate() {
+  try { display.value = eval(display.value); } 
+  catch { display.value = "Error"; }
+}
+
+/* ==== Toggle Age Calculator ==== */
+function toggleAgeCalculator() {
+  const sci = document.getElementById("calc1");
+  const age = document.getElementById("ageCalc");
+  sci.classList.toggle("hide");
+  age.classList.toggle("active");
+}
+
+/* ==== Age Calculator ==== */
+function calculateAge() {
+  const birthDate = new Date(document.getElementById("birthDate").value);
+  if (isNaN(birthDate)) {
+    document.getElementById("ageResult").innerText = "Please select your birth date.";
+    return;
+  }
+  const today = new Date();
+  let years = today.getFullYear() - birthDate.getFullYear();
+  let months = today.getMonth() - birthDate.getMonth();
+  let days = today.getDate() - birthDate.getDate();
+  if (days < 0) {
+    months--;
+    const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if (months < 0) { years--; months += 12; }
+  document.getElementById("ageResult").innerText =
+    `You are ${years} years, ${months} months, and ${days} days old.`;
+  let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+  if (nextBirthday < today) nextBirthday.setFullYear(today.getFullYear() + 1);
+  const diffDays = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+  document.getElementById("nextBirthday").innerText =
+    `Your next birthday is in ${diffDays} days 🎉`;
+}
+
+/* ==== Today's Date ==== */
+const today = new Date();
+const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+document.getElementById("today-date").innerText =
+  "Today: " + today.toLocaleDateString('en-US', options);
+
+/* ==== Background Animation ==== */
+const canvas = document.getElementById('wave');
+const ctx = canvas.getContext('2d');
+let width, height, mouse = {x:0, y:0}, particles = [];
+function resize() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+window.addEventListener('mousemove', e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  for(let i=0; i<3; i++) particles.push(new Particle(mouse.x, mouse.y));
+});
+class Particle {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.size = Math.random()*8+2;
+    this.speedX = (Math.random()-0.5)*4;
+    this.speedY = (Math.random()-0.5)*4;
+    this.color = `hsl(${Math.random()*360},100%,60%)`;
+    this.life = 100;
+  }
+  update() {
+    this.x += this.speedX; this.y += this.speedY;
+    this.life--; this.size *= 0.96;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.fillStyle = this.color;
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+function animate() {
+  ctx.fillStyle = 'rgba(13,27,42,0.2)';
+  ctx.fillRect(0,0,width,height);
+  particles.forEach((p,i)=>{
+    p.update(); p.draw();
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
