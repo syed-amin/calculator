@@ -650,3 +650,64 @@ html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 2px 3px rgba(15,23
 button,a,select,label{cursor:pointer}
 input{cursor:text}
 .mouse-drop,.ripple{display:none!important}
+
+/* ===== v15 normal clean design, glow removed ===== */
+/* muted skin tones — especially Neon: no bright cyan border / LCD / labels */
+[data-skin="neon"]{--body:linear-gradient(160deg,#1a1633,#100d24 60%,#141a30);--body-edge:#2c2850;--lcd:linear-gradient(180deg,#101827,#0c1420);--lcd-text:#dbe7f3;--lcd-sub:#7d8aa3;--k:linear-gradient(180deg,#2a2450,#1d193c);--k-fn:linear-gradient(180deg,#332a5e,#241d47);--k-op:linear-gradient(180deg,#4a2a63,#37204c);--k-eq:linear-gradient(135deg,#3d7ea6,#b04a7d);--k-shadow:0 3px 0 #07051a,0 5px 10px rgba(0,0,0,.35);--brand:#b9c4de;--k-text:#f1f5fb;--k-fn-text:#c3d4ea;--k-op-text:#e6c9dd;--k-danger-text:#f0a3a3;--k-label-shadow:none}
+[data-skin="classic"]{--k-label-shadow:0 1px 2px rgba(0,0,0,.45)}
+[data-skin="glass"]{--body:linear-gradient(150deg,rgba(109,64,190,.94),rgba(76,36,140,.96) 55%,rgba(150,45,95,.92));--body-edge:rgba(255,255,255,.28);--k-shadow:0 3px 0 rgba(46,16,101,.6),0 5px 10px rgba(40,15,80,.35);--k-label-shadow:0 1px 3px rgba(46,16,101,.6)}
+[data-skin="white"]{--k-shadow:0 3px 0 #ccd4e2,0 5px 10px rgba(100,116,139,.18)}
+[data-skin="retro"]{--k-shadow:0 3px 0 #b98d4f,0 5px 10px rgba(120,85,30,.25)}
+[data-skin="casio"]{--k-shadow:0 3px 0 #7c8698,0 5px 10px rgba(71,85,105,.28)}
+html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 1px 2px rgba(15,23,42,.45)}
+
+/* calculator body: thin quiet border, soft natural shadow, no hover lift */
+.calc-card{border-width:1px;box-shadow:0 14px 34px rgba(10,8,30,.28),inset 0 1px 0 rgba(255,255,255,.14)}
+.calc-card:hover{transform:none}
+.mini-calc{border-width:1px;box-shadow:0 8px 18px rgba(15,10,40,.22)}
+.calc-brand{opacity:.95}
+.skin-name{opacity:.65}
+
+/* LCD: flat, calm, no glow */
+.calc-card .display{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.28);text-shadow:none}
+.calc-card .display-main,.calc-card .display-expr{text-shadow:none}
+.mini-lcd{box-shadow:inset 0 1px 4px rgba(0,0,0,.22);text-shadow:none}
+
+/* keys: subtle 3D only — small edge, soft shadow, no label glow */
+.calc-card .key{
+  border-color:rgba(255,255,255,.16);border-bottom-color:rgba(0,0,0,.28);
+  text-shadow:var(--k-label-shadow);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.32),
+    inset 0 -3px 6px rgba(0,0,0,.16),
+    0 4px 0 var(--edge),
+    0 7px 12px rgba(0,0,0,.28);
+}
+.calc-card .key::before{height:30%;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.01))}
+.calc-card .key.eq{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.calc-card .key:hover{
+  filter:brightness(1.05);transform:translateY(-1px);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.36),
+    inset 0 -3px 6px rgba(0,0,0,.15),
+    0 5px 0 var(--edge),
+    0 9px 14px rgba(0,0,0,.3);
+}
+.calc-card .key:active,.calc-card .key.pressed{
+  filter:brightness(.98);transform:translateY(3px);
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,.22),
+    0 1px 0 var(--edge),
+    0 3px 6px rgba(0,0,0,.3);
+}
+.calc-card .key:focus-visible{outline:2px solid rgba(125,160,220,.75);outline-offset:2px}
+.mini-keys i{border-color:rgba(255,255,255,.18);text-shadow:var(--k-label-shadow);box-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 -2px 4px rgba(0,0,0,.16),0 3px 0 var(--edge),0 5px 8px rgba(0,0,0,.24)}
+.mini-keys i.eq{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* DEG/RAD + sci note: quiet */
+.calc-card .mini-btn{box-shadow:none}
+.calc-card .sci-note{opacity:.6}
+@media(max-width:640px){
+  .calc-card .key{box-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 -3px 5px rgba(0,0,0,.16),0 3px 0 var(--edge),0 6px 10px rgba(0,0,0,.28)}
+  .calc-card .key:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.22),0 1px 0 var(--edge),0 2px 5px rgba(0,0,0,.3)}
+}
