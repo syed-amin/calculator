@@ -102,9 +102,52 @@ const normalCalc=makeCalc($('#nDisplay'),$('#nExpr'),(expr,result)=>{
 });
 $('#clearHistory').addEventListener('click',()=>{history=[];try{localStorage.removeItem('calc-history');}catch(e){}renderHistory();});
 const sciCalc=makeCalc($('#sDisplay'),$('#sExpr'),null);
+
+/* ---------- realistic key click sound (WebAudio, no files) ---------- */
+let _audioCtx=null;
+function playKeySound(kind){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!_audioCtx)_audioCtx=new AC();
+    const ctx=_audioCtx;
+    if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime;
+    const master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    // short filtered noise burst = physical key click
+    const dur=0.035,buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+    const noise=ctx.createBufferSource();noise.buffer=buf;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';
+    bp.frequency.value=kind==='equals'?3200:kind==='clear'?1500:2400;bp.Q.value=1.1;
+    const ng=ctx.createGain();ng.gain.setValueAtTime(0.32,t);ng.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    noise.connect(bp);bp.connect(ng);ng.connect(master);noise.start(t);
+    // body "thock" underneath
+    const thock=ctx.createOscillator(),tg=ctx.createGain();
+    thock.type='sine';
+    thock.frequency.setValueAtTime(kind==='clear'?210:kind==='equals'?260:190,t);
+    thock.frequency.exponentialRampToValueAtTime(90,t+0.06);
+    tg.gain.setValueAtTime(0.16,t);tg.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+    thock.connect(tg);tg.connect(master);thock.start(t);thock.stop(t+0.08);
+    // = : bright confirm two-tone; AC: low descending tone
+    if(kind==='equals'||kind==='clear'){
+      const notes=kind==='equals'?[880,1318]:[392,262];
+      notes.forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain(),st=t+0.035+i*0.07;
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,st);
+        g.gain.exponentialRampToValueAtTime(0.12,st+0.012);
+        g.gain.exponentialRampToValueAtTime(0.001,st+0.14);
+        o.connect(g);g.connect(master);o.start(st);o.stop(st+0.16);
+      });
+    }
+  }catch(e){/* sound is optional */}
+}
+
 function wireKeys(containerId,calc){
   document.getElementById(containerId).addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
+    playKeySound(b.dataset.act==='equals'?'equals':b.dataset.act==='clear'?'clear':b.classList.contains('op')?'op':'key');
     if(b.dataset.ins!==undefined)calc.insert(b.dataset.ins);
     else if(b.dataset.act==='clear')calc.clear();
     else if(b.dataset.act==='back')calc.back();
