@@ -563,3 +563,55 @@ input:focus,select:focus{transform:translateY(-2px)}
 .mouse-sparkle{display:block!important;position:fixed;z-index:9998;pointer-events:none;color:#e9d5ff;text-shadow:0 0 9px rgba(236,72,153,.95),0 0 3px #fff;transform:translate(-50%,-50%);animation:sparkleFly .65s ease-out both;line-height:1}
 @media(hover:none),(pointer:coarse){.mouse-ring,.mouse-sparkle{display:none!important}}
 @media(prefers-reduced-motion:reduce){.mouse-ring,.mouse-sparkle{display:none!important}}
+
+/* ===== v11 beautiful keys, clearly readable labels ===== */
+/* per-skin high-contrast label colours */
+[data-skin="classic"]{--k-text:#ffffff;--k-fn-text:#dbeafe;--k-op-text:#fde68a;--k-danger-text:#fca5a5;--k-label-shadow:0 2px 3px rgba(0,0,0,.65)}
+[data-skin="white"]{--k-text:#1e293b;--k-fn-text:#5b21b6;--k-op-text:#3730a3;--k-danger-text:#b91c1c;--k-label-shadow:0 1px 0 rgba(255,255,255,.9)}
+[data-skin="neon"]{--k-text:#ffffff;--k-fn-text:#67e8f9;--k-op-text:#f0abfc;--k-danger-text:#fda4af;--k-label-shadow:0 0 8px rgba(34,211,238,.55),0 2px 3px rgba(0,0,0,.8)}
+[data-skin="retro"]{--k-text:#3f2a08;--k-fn-text:#713f12;--k-op-text:#431407;--k-danger-text:#991b1b;--k-label-shadow:0 1px 0 rgba(255,248,231,.95)}
+[data-skin="glass"]{--k-text:#ffffff;--k-fn-text:#fae8ff;--k-op-text:#ffffff;--k-danger-text:#fecdd3;--k-label-shadow:0 2px 5px rgba(46,16,101,.85)}
+[data-skin="casio"]{--k-text:#0f172a;--k-fn-text:#1e293b;--k-op-text:#ffffff;--k-danger-text:#b91c1c;--k-label-shadow:0 1px 0 rgba(255,255,255,.85)}
+html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 2px 3px rgba(15,23,42,.6)}
+
+/* bigger, bolder, clearer labels (3D kept from v8) */
+.calc-card .keys{gap:.8rem}
+.calc-card .key{
+  font-family:Sora,Inter,sans-serif;
+  font-size:1.55rem;font-weight:800;line-height:1.15;
+  letter-spacing:.01em;
+  color:var(--k-text);
+  text-shadow:var(--k-label-shadow);
+  padding:1.05rem .2rem;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+.calc-card .key.fn{color:var(--k-fn-text);font-size:1.18rem;font-weight:800;letter-spacing:.02em}
+.calc-card .key.op{color:var(--k-op-text);font-size:1.75rem;font-weight:800}
+.calc-card .key.danger{color:var(--k-danger-text);font-size:1.3rem;font-weight:800;letter-spacing:.04em}
+.calc-card .key.eq{color:#fff;font-size:1.85rem;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+/* scientific: still large and legible in 7 columns */
+.calc-card .keys.sci{gap:.62rem}
+.calc-card .keys.sci .key{font-size:1.22rem;padding:.95rem .08rem}
+.calc-card .keys.sci .key.fn{font-size:1.05rem;letter-spacing:0}
+.calc-card .keys.sci .key.op{font-size:1.4rem}
+.calc-card .keys.sci .key.danger{font-size:1.05rem}
+.calc-card .keys.sci .key.eq{font-size:1.45rem}
+/* soften the glossy top strip so it never washes out the label */
+.calc-card .key::before{height:34%;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.02))}
+/* design-picker mini previews: bold readable too */
+.mini-keys i{font:800 .85rem Sora,Inter,sans-serif;color:var(--k-text);text-shadow:var(--k-label-shadow);padding:.42rem 0}
+.mini-keys i.op{color:var(--k-op-text)}
+.mini-keys i.eq{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+@media(max-width:640px){
+  .calc-card .keys{gap:.55rem}
+  .calc-card .key{font-size:1.35rem;padding:.9rem .12rem}
+  .calc-card .key.fn{font-size:1.02rem}
+  .calc-card .key.op{font-size:1.5rem}
+  .calc-card .key.eq{font-size:1.55rem}
+  .calc-card .keys.sci{gap:.42rem}
+  .calc-card .keys.sci .key{font-size:1rem;padding:.78rem .04rem}
+  .calc-card .keys.sci .key.fn{font-size:.88rem}
+  .calc-card .keys.sci .key.op{font-size:1.18rem}
+  .calc-card .keys.sci .key.eq{font-size:1.22rem}
+}
