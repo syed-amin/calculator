@@ -1,458 +1,195 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Beautiful Calculator & Age Calculator</title>
-<style>
-    body {
-        margin: 0;
-        overflow: hidden;
-        background-color: #0d1b2a;
-        color: white;
-        font-family: "Poppins", sans-serif;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-    }
-
-    canvas {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 0;
-        width: 100%;
-        height: 100%;
-    }
-
-    /* === HEADER SECTION === */
-    .header {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-top: 20px;
-        position: relative;
-        z-index: 2;
-    }
-
-    h1 {
-        color: #5dade2;
-        font-size: 2.2rem;
-        margin: 0;
-    }
-
-    h2 {
-        color: #0008ff;
-        margin: 5px 0 20px;
-        font-weight: 500;
-        text-align: center;
-    }
-
-    /* === LEFT SIDEBAR === */
-    .sidebar {
-        position: absolute;
-        top: 20px;
-        left: 20px;
-        z-index: 3;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .profile-img {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        border: 2px solid #5dade2;
-        box-shadow: 0 0 10px #5dade2;
-        cursor: pointer;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .profile-img:hover {
-        transform: scale(1.1);
-        box-shadow: 0 0 20px #74c0fc;
-    }
-
-    .name {
-        color: #00eeff;
-        font-size: 1rem;
-        font-weight: bold;
-        margin-top: 5px;
-        text-align: center;
-    }
-
-    .calendar-btn {
-        background: #1b263b;
-        color: #5dade2;
-        border: 2px solid #5dade2;
-        border-radius: 10px;
-        padding: 10px 20px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-        width: 120px;
-        text-align: center;
-    }
-
-    .calendar-btn:hover {
-        background-color: #5dade2;
-        color: #000;
-        box-shadow: 0 0 15px #5dade2;
-        transform: scale(1.05);
-    }
-
-    /* === RIGHT BUTTON === */
-    .toggle-btn {
-        position: absolute;
-        top: 20px;
-        right: 40px;
-        background: #1b263b;
-        color: #5dade2;
-        border: 2px solid #5dade2;
-        border-radius: 10px;
-        padding: 10px 18px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-        z-index: 3;
-    }
-
-    .calendar-move {
-        position: absolute;
-        top: 70px;
-        right: 40px;
-        background: #1b263b;
-        color: #5dade2;
-        border: 2px solid #5dade2;
-        border-radius: 10px;
-        padding: 10px 18px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-        z-index: 3;
-    }
-
-    .toggle-btn:hover,
-    .calendar-move:hover {
-        background-color: #5dade2;
-        color: #000;
-        box-shadow: 0 0 15px #5dade2;
-        transform: scale(1.05);
-    }
-
-    /* === MAIN AREA === */
-    .calculator-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-grow: 1;
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        overflow: hidden;
-    }
-
-    .calculator, .age-calculator {
-        background-color: #1b263b;
-        border: 2px solid #5dade2;
-        border-radius: 20px;
-        padding: 25px;
-        box-shadow: 0 0 25px rgba(93, 173, 226, 0.3);
-        width: 340px;
-        transition: all 0.6s ease;
-    }
-
-    .calculator { transform: translateX(0); opacity: 1; }
-    .age-calculator { position: absolute; transform: translateX(120%); opacity: 0; }
-    .age-calculator.active { transform: translateX(0); opacity: 1; }
-    .calculator.hide { transform: translateX(-120%); opacity: 0; }
-
-    .display {
-        width: 100%;
-        height: 60px;
-        background-color: #0a192f;
-        color: #2200ff;
-        font-size: 1.6rem;
-        border: none;
-        border-radius: 10px;
-        margin-bottom: 20px;
-        padding: 10px;
-        text-align: right;
-        outline: none;
-    }
-
-    .buttons {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 15px;
-    }
-
-    button {
-        background-color: #1b263b;
-        color: #fff;
-        font-size: 1.1rem;
-        padding: 15px;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        transition: all 0.15s ease-in-out;
-        box-shadow: 0 4px 0 #0a192f;
-    }
-
-    button:active {
-        transform: translateY(3px);
-        box-shadow: 0 2px 0 #0a192f;
-    }
-
-    button:hover {
-        background-color: #0033ff;
-        color: #000;
-        box-shadow: 0 0 15px #3300ff;
-    }
-
-    .equal, .clear-btn {
-        background-color: #5dade2;
-        color: #000;
-        font-weight: bold;
-    }
-
-    .equal:hover, .clear-btn:hover {
-        background-color: #74c0fc;
-        transform: scale(1.1);
-    }
-
-    .age-calculator input {
-        width: 90%;
-        padding: 10px;
-        margin: 15px 0;
-        border-radius: 8px;
-        border: none;
-        background-color: #0a192f;
-        color: #0400ff;
-        text-align: center;
-        font-size: 1rem;
-        outline: none;
-    }
-
-    .age-btn {
-        background-color: #5dade2;
-        color: #000;
-        font-weight: bold;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 20px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .age-btn:hover {
-        background-color: #74c0fc;
-        transform: scale(1.05);
-        box-shadow: 0 0 10px #74c0fc;
-    }
-
-    .age-result {
-        margin-top: 15px;
-        color: #0044ff;
-        font-size: 1rem;
-    }
-
-    .today-date {
-        text-align: center;
-        color: #2200ff;
-        font-size: 1rem;
-        margin-bottom: 15px;
-        z-index: 2;
-    }
-
-    @media (max-width: 768px) {
-        h1 { font-size: 1.8rem; }
-        .calculator, .age-calculator { width: 90%; }
-        .toggle-btn { right: 20px; top: 15px; padding: 8px 14px; }
-        .calendar-move { right: 20px; top: 60px; padding: 8px 14px; }
-    }
-</style>
+<title>Calculator Suite — Created by Syed Amin Hussain</title>
+<meta name="description" content="Normal, Scientific, Age, Currency, Unit and CGPA calculators in one beautiful animated app. Created by Syed Amin Hussain.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%237c3aed'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>÷</text></svg>">
+<script>(function(){try{var t=localStorage.getItem('calc-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
 
-<canvas id="wave"></canvas>
+<header class="nav-wrap">
+  <nav class="nav container">
+    <a class="logo" href="#"><span class="logo-mark"><i class="fa-solid fa-calculator"></i></span> Calc<span class="grad">Suite</span></a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch dark / light mode" title="Dark / Light mode"><i class="fa-solid fa-moon"></i></button>
+  </nav>
+</header>
 
-<!-- LEFT SIDEBAR -->
-<div class="sidebar">
-    <a id="profileLink" href="https://syed-amin.github.io/portfolio-Syed-Amin/" target="_blank"
-      rel="noopener noreferrer">
-      <img src="profile.jpg" alt="Your Profile">
-    </a>
-    <div class="name">Syed Amin</div>
-</div>
+<main class="container">
+  <section class="hero reveal">
+    <p class="eyebrow">All-in-One Calculator</p>
+    <h1>Every calculation,<br><span class="grad">one beautiful place.</span></h1>
+    <p class="hero-sub">Normal &amp; Scientific calculator, Age, Currency, Unit converter and a Bangladesh university CGPA calculator — fast, animated and free.</p>
+  </section>
 
-<!-- HEADER -->
- <div>
-       <a href="https://syed-amin.github.io/Calendar-And-Clock/" target="_blank">
-    <button class="calendar-move">Calendar</button>
-</a>
+  <div class="tabs reveal" role="tablist" aria-label="Calculator tools">
+    <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+    <button class="tab active" data-tab="normal" role="tab"><i class="fa-solid fa-calculator"></i><span>Normal</span></button>
+    <button class="tab" data-tab="scientific" role="tab"><i class="fa-solid fa-square-root-variable"></i><span>Scientific</span></button>
+    <button class="tab" data-tab="age" role="tab"><i class="fa-solid fa-cake-candles"></i><span>Age</span></button>
+    <button class="tab" data-tab="currency" role="tab"><i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span></button>
+    <button class="tab" data-tab="unit" role="tab"><i class="fa-solid fa-ruler"></i><span>Unit</span></button>
+    <button class="tab" data-tab="cgpa" role="tab"><i class="fa-solid fa-graduation-cap"></i><span>CGPA</span></button>
+  </div>
 
-</div>
-
-<div class="header">
-    <h1>2025 Calculator</h1>
-    <button class="toggle-btn" onclick="toggleAgeCalculator()">Age Calculator</button>
-    
-</div>
-
-
-
-
-<!-- MAIN CALCULATOR -->
-<div class="calculator-container">
-    <div class="calculator" id="calc1">
-        <input type="text" id="display1" class="display" readonly>
-        <div class="buttons">
-            <button class="clear-btn" onclick="clearDisplay()">C</button>
-            <button onclick="append('%')">%</button>
-            <button onclick="append('(')">(</button>
-            <button onclick="append(')')">)</button>
-
-            <button onclick="append('7')">7</button>
-            <button onclick="append('8')">8</button>
-            <button onclick="append('9')">9</button>
-            <button onclick="append('/')">÷</button>
-
-            <button onclick="append('4')">4</button>
-            <button onclick="append('5')">5</button>
-            <button onclick="append('6')">6</button>
-            <button onclick="append('*')">×</button>
-
-            <button onclick="append('1')">1</button>
-            <button onclick="append('2')">2</button>
-            <button onclick="append('3')">3</button>
-            <button onclick="append('-')">−</button>
-
-            <button onclick="append('0')">0</button>
-            <button onclick="append('.')">.</button>
-            <button class="equal" onclick="calculate()">=</button>
-            <button onclick="append('+')">+</button>
-
-            <button onclick="append('Math.sin(')">sin</button>
-            <button onclick="append('Math.cos(')">cos</button>
-            <button onclick="append('Math.tan(')">tan</button>
-            <button onclick="backspace()">⌫</button>
+  <!-- NORMAL -->
+  <section class="panel active" id="panel-normal">
+    <div class="calc-layout">
+      <div class="card calc-card">
+        <div class="display"><div class="display-expr" id="nExpr">&nbsp;</div><div class="display-main" id="nDisplay">0</div></div>
+        <div class="keys" id="nKeys">
+          <button class="key fn danger" data-act="clear">AC</button>
+          <button class="key fn" data-act="back"><i class="fa-solid fa-delete-left"></i></button>
+          <button class="key fn" data-ins="%">%</button>
+          <button class="key op" data-ins="÷">÷</button>
+          <button class="key" data-ins="7">7</button><button class="key" data-ins="8">8</button><button class="key" data-ins="9">9</button>
+          <button class="key op" data-ins="×">×</button>
+          <button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button>
+          <button class="key op" data-ins="-">−</button>
+          <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button>
+          <button class="key op" data-ins="+">+</button>
+          <button class="key" data-ins="(">(</button><button class="key" data-ins="0">0</button><button class="key" data-ins=".">.</button>
+          <button class="key eq" data-act="equals">=</button>
         </div>
+        <p class="hint">Keyboard supported — type numbers, + − * / % Enter, Backspace, Esc</p>
+      </div>
+      <aside class="card history-card">
+        <div class="history-head"><h3><i class="fa-solid fa-clock-rotate-left"></i> History</h3><button class="mini-btn" id="clearHistory">Clear</button></div>
+        <ul class="history" id="historyList"><li class="history-empty">No calculations yet</li></ul>
+      </aside>
     </div>
+  </section>
 
-    <div class="age-calculator" id="ageCalc">
-        <h2 style="color:#5dade2;">Age Calculator</h2>
-        <input type="date" id="birthDate">
-        <button class="age-btn" onclick="calculateAge()">Calculate Age</button>
-        <div class="age-result" id="ageResult"></div>
-        <div class="age-result" id="nextBirthday"></div>
+  <!-- SCIENTIFIC -->
+  <section class="panel" id="panel-scientific">
+    <div class="card calc-card wide">
+      <div class="display"><div class="display-expr" id="sExpr">&nbsp;</div><div class="display-main" id="sDisplay">0</div></div>
+      <div class="sci-top">
+        <button class="mini-btn active" id="degBtn">DEG</button>
+        <button class="mini-btn" id="radBtn">RAD</button>
+        <span class="sci-note">sin · cos · tan · log · ln · √ · x² · xʸ · π · e · n!</span>
+      </div>
+      <div class="keys sci" id="sKeys">
+        <button class="key fn" data-ins="sin(">sin</button><button class="key fn" data-ins="cos(">cos</button><button class="key fn" data-ins="tan(">tan</button>
+        <button class="key fn" data-ins="π">π</button><button class="key fn" data-ins="e">e</button>
+        <button class="key fn danger" data-act="clear">AC</button><button class="key fn" data-act="back"><i class="fa-solid fa-delete-left"></i></button>
+        <button class="key fn" data-ins="asin(">sin⁻¹</button><button class="key fn" data-ins="acos(">cos⁻¹</button><button class="key fn" data-ins="atan(">tan⁻¹</button>
+        <button class="key fn" data-ins="(">(</button><button class="key fn" data-ins=")">)</button>
+        <button class="key fn" data-ins="%">%</button><button class="key op" data-ins="÷">÷</button>
+        <button class="key fn" data-ins="log(">log</button><button class="key fn" data-ins="ln(">ln</button><button class="key fn" data-ins="√(">√</button>
+        <button class="key" data-ins="7">7</button><button class="key" data-ins="8">8</button><button class="key" data-ins="9">9</button>
+        <button class="key op" data-ins="×">×</button>
+        <button class="key fn" data-ins="^2">x²</button><button class="key fn" data-ins="^">xʸ</button><button class="key fn" data-ins="!">n!</button>
+        <button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button>
+        <button class="key op" data-ins="-">−</button>
+        <button class="key fn" data-ins="abs(">abs</button><button class="key fn" data-ins="10^">10ˣ</button><button class="key fn" data-ins="1÷(">1/x</button>
+        <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button>
+        <button class="key op" data-ins="+">+</button>
+        <button class="key fn" data-ins="exp(">exp</button><button class="key fn" data-ins="cbrt(">∛</button><button class="key fn" data-ins="±">±</button>
+        <button class="key zero" data-ins="0">0</button><button class="key" data-ins=".">.</button>
+        <button class="key eq" data-act="equals">=</button>
+      </div>
     </div>
-</div>
+  </section>
 
-<div class="today-date" id="today-date"></div>
+  <!-- AGE -->
+  <section class="panel" id="panel-age">
+    <div class="card tool-card">
+      <h2><i class="fa-solid fa-cake-candles"></i> Age Calculator</h2>
+      <div class="form-grid">
+        <label>Date of Birth<input type="date" id="dob"></label>
+        <label>Calculate at date<input type="date" id="ageAt"></label>
+      </div>
+      <button class="btn-primary" id="ageBtn">Calculate Age</button>
+      <div class="result-grid" id="ageResult" hidden>
+        <div class="result-big"><span id="ageYears">0</span><small>years</small><span id="ageMonths">0</span><small>months</small><span id="ageDays">0</span><small>days</small></div>
+        <div class="stat"><strong id="ageTotalDays">0</strong><span>Total days</span></div>
+        <div class="stat"><strong id="ageTotalWeeks">0</strong><span>Total weeks</span></div>
+        <div class="stat"><strong id="ageTotalMonths">0</strong><span>Total months</span></div>
+        <div class="stat"><strong id="ageNextBday">—</strong><span>Next birthday</span></div>
+        <div class="stat"><strong id="ageCountdown">—</strong><span>Days to birthday</span></div>
+        <div class="stat"><strong id="ageWeekday">—</strong><span>Born on</span></div>
+      </div>
+      <p class="error" id="ageError" hidden></p>
+    </div>
+  </section>
 
-<script>
-/* ==== Calculator Logic ==== */
-const display = document.getElementById("display1");
-function append(value) { display.value += value; }
-function clearDisplay() { display.value = ""; }
-function backspace() { display.value = display.value.slice(0, -1); }
-function calculate() {
-  try { display.value = eval(display.value); } 
-  catch { display.value = "Error"; }
-}
+  <!-- CURRENCY -->
+  <section class="panel" id="panel-currency">
+    <div class="card tool-card">
+      <h2><i class="fa-solid fa-money-bill-transfer"></i> Currency Converter</h2>
+      <p class="rate-status" id="rateStatus">Loading live rates…</p>
+      <div class="convert-row">
+        <label>Amount<input type="number" id="curAmount" value="100" min="0" step="any"></label>
+        <label>From<select id="curFrom"></select></label>
+        <button class="swap-btn" id="curSwap" aria-label="Swap currencies"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        <label>To<select id="curTo"></select></label>
+      </div>
+      <div class="convert-result" id="curResult">—</div>
+      <p class="hint" id="curRate"></p>
+      <div class="quick-rates" id="quickRates"></div>
+    </div>
+  </section>
 
-/* ==== Toggle Age Calculator ==== */
-function toggleAgeCalculator() {
-  const sci = document.getElementById("calc1");
-  const age = document.getElementById("ageCalc");
-  sci.classList.toggle("hide");
-  age.classList.toggle("active");
-}
+  <!-- UNIT -->
+  <section class="panel" id="panel-unit">
+    <div class="card tool-card">
+      <h2><i class="fa-solid fa-ruler"></i> Unit Converter</h2>
+      <div class="unit-cats" id="unitCats"></div>
+      <div class="convert-row">
+        <label>Value<input type="number" id="unitValue" value="1" step="any"></label>
+        <label>From<select id="unitFrom"></select></label>
+        <button class="swap-btn" id="unitSwap" aria-label="Swap units"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        <label>To<select id="unitTo"></select></label>
+      </div>
+      <div class="convert-result" id="unitResult">—</div>
+      <p class="hint" id="unitFormula"></p>
+    </div>
+  </section>
 
-/* ==== Age Calculator ==== */
-function calculateAge() {
-  const birthDate = new Date(document.getElementById("birthDate").value);
-  if (isNaN(birthDate)) {
-    document.getElementById("ageResult").innerText = "Please select your birth date.";
-    return;
-  }
-  const today = new Date();
-  let years = today.getFullYear() - birthDate.getFullYear();
-  let months = today.getMonth() - birthDate.getMonth();
-  let days = today.getDate() - birthDate.getDate();
-  if (days < 0) {
-    months--;
-    const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-    days += prevMonthDays;
-  }
-  if (months < 0) { years--; months += 12; }
-  document.getElementById("ageResult").innerText =
-    `You are ${years} years, ${months} months, and ${days} days old.`;
-  let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
-  if (nextBirthday < today) nextBirthday.setFullYear(today.getFullYear() + 1);
-  const diffDays = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
-  document.getElementById("nextBirthday").innerText =
-    `Your next birthday is in ${diffDays} days 🎉`;
-}
+  <!-- CGPA -->
+  <section class="panel" id="panel-cgpa">
+    <div class="grading-card">
+      <div>
+        <p class="grading-label">GRADING SYSTEM</p>
+        <span class="grading-badge"><i class="fa-solid fa-check"></i> Standard 4.00 Scale</span>
+        <p class="grading-sub">Used by most universities in BD.</p>
+      </div>
+      <button class="change-btn" id="toggleGradeTable">Change grading system <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="card grade-table-card" id="gradeTableCard" hidden>
+      <table class="grade-table">
+        <thead><tr><th>Marks</th><th>Letter</th><th>Grade Point</th></tr></thead>
+        <tbody id="gradeTableBody"></tbody>
+      </table>
+    </div>
+    <div id="semesters"></div>
+    <button class="btn-add-semester" id="addSemester">+ Add Next Semester</button>
+    <div class="cgpa-result card">
+      <div><span class="cgpa-label">Overall CGPA</span><strong class="cgpa-value" id="cgpaValue">0.00</strong><span class="cgpa-out">/ 4.00</span></div>
+      <div class="cgpa-stats">
+        <div class="stat"><strong id="cgpaCredits">0</strong><span>Total credits</span></div>
+        <div class="stat"><strong id="cgpaCourses">0</strong><span>Total courses</span></div>
+        <div class="stat"><strong id="cgpaSemesters">1</strong><span>Semesters</span></div>
+        <div class="stat"><strong id="cgpaLetter">—</strong><span>Equivalent grade</span></div>
+      </div>
+      <div class="cgpa-bar"><span id="cgpaBarFill"></span></div>
+    </div>
+  </section>
+</main>
 
-/* ==== Today's Date ==== */
-const today = new Date();
-const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-document.getElementById("today-date").innerText =
-  "Today: " + today.toLocaleDateString('en-US', options);
-
-/* ==== Background Animation ==== */
-const canvas = document.getElementById('wave');
-const ctx = canvas.getContext('2d');
-let width, height, mouse = {x:0, y:0}, particles = [];
-function resize() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-window.addEventListener('mousemove', e => {
-  mouse.x = e.clientX;
-  mouse.y = e.clientY;
-  for(let i=0; i<3; i++) particles.push(new Particle(mouse.x, mouse.y));
-});
-class Particle {
-  constructor(x, y) {
-    this.x = x; this.y = y;
-    this.size = Math.random()*8+2;
-    this.speedX = (Math.random()-0.5)*4;
-    this.speedY = (Math.random()-0.5)*4;
-    this.color = `hsl(${Math.random()*360},100%,60%)`;
-    this.life = 100;
-  }
-  update() {
-    this.x += this.speedX; this.y += this.speedY;
-    this.life--; this.size *= 0.96;
-  }
-  draw() {
-    ctx.beginPath();
-    ctx.fillStyle = this.color;
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
-    ctx.fill();
-  }
-}
-function animate() {
-  ctx.fillStyle = 'rgba(13,27,42,0.2)';
-  ctx.fillRect(0,0,width,height);
-  particles.forEach((p,i)=>{
-    p.update(); p.draw();
-    if(p.life<=0) particles.splice(i,1);
-  });
-  requestAnimationFrame(animate);
-}
-animate();
-</script>
-
+<footer>
+  <p>© 2026 CalcSuite · <strong>Created by Syed Amin Hussain</strong></p>
+  <p><a href="https://syed-amin.github.io/" target="_blank" rel="noopener">syed-amin.github.io</a></p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/app.js?v=1"></script>
 </body>
 </html>
