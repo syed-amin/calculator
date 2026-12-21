@@ -142,7 +142,7 @@ $('#ageBtn').addEventListener('click',()=>{
   let next=new Date(at.getFullYear(),dob.getMonth(),dob.getDate());
   if(next<at)next=new Date(at.getFullYear()+1,dob.getMonth(),dob.getDate());
   const countdown=Math.round((next-at)/86400000);
-  $('#ageYears').textContent=years;$('#ageMonths').textContent=months;$('#ageDays').textContent=days;
+  countUp($('#ageYears'),years,v=>Math.round(v));countUp($('#ageMonths'),months,v=>Math.round(v));countUp($('#ageDays'),days,v=>Math.round(v));
   $('#ageTotalDays').textContent=totalDays.toLocaleString();
   $('#ageTotalWeeks').textContent=Math.floor(totalDays/7).toLocaleString();
   $('#ageTotalMonths').textContent=(years*12+months).toLocaleString();
@@ -186,48 +186,44 @@ fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(d=>{
   else throw new Error('no rates');
 }).catch(()=>{$('#rateStatus').textContent='Offline — showing approximate saved rates.';});
 
-/* ---------- Unit converter ---------- */
-const UNITS={
- Length:{inch:0.0254,cm:0.01,mm:0.001,m:1,km:1000,foot:0.3048,yard:0.9144,mile:1609.344},
- Weight:{kg:1,g:0.001,lb:0.453592,oz:0.0283495,tonne:1000},
- Temperature:{Celsius:'C',Fahrenheit:'F',Kelvin:'K'},
- Area:{'m²':1,'km²':1e6,'ft²':0.092903,acre:4046.86,hectare:10000},
- Volume:{litre:1,ml:0.001,'m³':1000,gallon:3.78541,cup:0.236588},
- Time:{second:1,minute:60,hour:3600,day:86400,week:604800,year:31557600},
- Data:{byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776}
-};
-const UNIT_LABELS={inch:'Inch',cm:'Centimeter (cm)',mm:'Millimeter (mm)',m:'Meter (m)',km:'Kilometer (km)',foot:'Foot',yard:'Yard',mile:'Mile',kg:'Kilogram (kg)',g:'Gram (g)',lb:'Pound (lb)',oz:'Ounce (oz)',tonne:'Tonne',Celsius:'Celsius (°C)',Fahrenheit:'Fahrenheit (°F)',Kelvin:'Kelvin (K)',litre:'Litre',ml:'Millilitre (ml)',gallon:'Gallon (US)',cup:'Cup',second:'Second',minute:'Minute',hour:'Hour',day:'Day',week:'Week',year:'Year',byte:'Byte'};
-let unitCat='Length';
-const unitCats=$('#unitCats'),unitFrom=$('#unitFrom'),unitTo=$('#unitTo');
-Object.keys(UNITS).forEach(cat=>{
-  const b=document.createElement('button');b.textContent=cat;if(cat===unitCat)b.classList.add('active');
-  b.addEventListener('click',()=>{unitCat=cat;$$('#unitCats button').forEach(x=>x.classList.toggle('active',x===b));fillUnits();});
-  unitCats.appendChild(b);
+/* ---------- EMI / Loan ---------- */
+function countUp(el,target,format){
+  const start=parseFloat(el.dataset.val||'0'),t0=performance.now(),dur=550;
+  function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=start+(target-start)*e;
+    el.textContent=format(v);if(p<1)requestAnimationFrame(step);else el.dataset.val=target;}
+  requestAnimationFrame(step);
+}
+const taka=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+function calcEMI(){
+  const P=Math.max(0,parseFloat($('#emiAmount').value)||0);
+  const annual=Math.max(0,parseFloat($('#emiRate').value)||0);
+  const years=Math.max(0,parseFloat($('#emiYears').value)||0);
+  const n=Math.round(years*12),r=annual/1200;
+  const emi=n===0?0:(r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+  const total=emi*n,interest=Math.max(0,total-P);
+  countUp($('#emiMonthly'),emi,taka);
+  $('#emiPrincipal').textContent=taka(P);
+  $('#emiInterest').textContent=taka(interest);
+  countUp($('#emiTotal'),total,taka);
+  $('#emiPrincipalBar').style.width=(total?P/total*100:100)+'%';
+}
+[['emiAmount','emiAmountRange'],['emiRate','emiRateRange'],['emiYears','emiYearsRange']].forEach(([num,range])=>{
+  const nEl=document.getElementById(num),rEl=document.getElementById(range);
+  nEl.addEventListener('input',()=>{rEl.value=nEl.value;calcEMI();});
+  rEl.addEventListener('input',()=>{nEl.value=rEl.value;calcEMI();});
 });
-function fillUnits(){
-  const keys=Object.keys(UNITS[unitCat]);
-  unitFrom.innerHTML='';unitTo.innerHTML='';
-  keys.forEach(k=>{unitFrom.add(new Option(UNIT_LABELS[k]||k,k));unitTo.add(new Option(UNIT_LABELS[k]||k,k));});
-  unitFrom.value=keys[0];unitTo.value=keys[1]||keys[0];
-  if(unitCat==='Length'){unitFrom.value='inch';unitTo.value='cm';}
-  convertUnit();
-}
-function toCelsius(v,u){return u==='Celsius'?v:u==='Fahrenheit'?(v-32)*5/9:v-273.15;}
-function fromCelsius(v,u){return u==='Celsius'?v:u==='Fahrenheit'?v*9/5+32:v+273.15;}
-function convertUnit(){
-  const v=parseFloat($('#unitValue').value),from=unitFrom.value,to=unitTo.value,out=$('#unitResult');
-  if(isNaN(v)){out.textContent='—';$('#unitFormula').textContent='';return;}
-  let result;
-  if(unitCat==='Temperature')result=fromCelsius(toCelsius(v,from),to);
-  else result=v*UNITS[unitCat][from]/UNITS[unitCat][to];
-  const f=n=>Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:6});
-  out.textContent=f(v)+' '+(UNIT_LABELS[from]||from)+' = '+f(result)+' '+(UNIT_LABELS[to]||to);
-  out.classList.remove('pop');void out.offsetWidth;out.classList.add('pop');
-  $('#unitFormula').textContent=unitCat==='Temperature'?'Converted through Celsius':'1 '+(UNIT_LABELS[from]||from)+' = '+f(UNITS[unitCat][from]/UNITS[unitCat][to])+' '+(UNIT_LABELS[to]||to);
-}
-['unitValue','unitFrom','unitTo'].forEach(id=>document.getElementById(id).addEventListener('input',convertUnit));
-$('#unitSwap').addEventListener('click',()=>{[unitFrom.value,unitTo.value]=[unitTo.value,unitFrom.value];convertUnit();});
-fillUnits();
+calcEMI();
+
+/* ---------- Button ripple ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.key,.btn-primary,.btn-add-semester,.tab,.mini-btn,.swap-btn,.add-course,.change-btn');
+  if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rect=b.getBoundingClientRect(),d=Math.max(rect.width,rect.height)*2;
+  const rip=document.createElement('span');rip.className='ripple';
+  rip.style.width=rip.style.height=d+'px';
+  rip.style.left=(e.clientX-rect.left-d/2)+'px';rip.style.top=(e.clientY-rect.top-d/2)+'px';
+  b.appendChild(rip);setTimeout(()=>rip.remove(),600);
+});
 
 /* ---------- CGPA ---------- */
 const GRADES=[
