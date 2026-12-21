@@ -384,40 +384,59 @@ $('#designBackdrop').addEventListener('click',closeDesign);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!designModal.hidden)closeDesign();});
 applySkin(currentSkin(),false);
 
-/* ---------- Mouse glowing ring + light dot + sparkle stars (off over calculator) ---------- */
+/* ---------- Mouse water-drop animation (off over calculator) ---------- */
 (function(){
   if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  let ring=document.getElementById('mouseRing');
-  if(!ring){ring=document.createElement('div');ring.className='mouse-ring';ring.id='mouseRing';ring.setAttribute('aria-hidden','true');ring.innerHTML='<i></i>';document.body.appendChild(ring);}
-  let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,last=0,shown=false,overCalc=false;
-  function sparkle(px,py,burst){
-    const s=document.createElement('span');s.className='mouse-sparkle';s.textContent='\u2726';
-    const ang=Math.random()*Math.PI*2,dist=burst?34+Math.random()*36:14+Math.random()*22;
+  let drop=document.getElementById('mouseDrop');
+  if(!drop){drop=document.createElement('div');drop.className='mouse-drop';drop.id='mouseDrop';drop.setAttribute('aria-hidden','true');drop.innerHTML='<i></i>';document.body.appendChild(drop);}
+  let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,last=0,lastRipple=0,shown=false,overCalc=false,live=0;
+  const MAX=70;
+  function spawn(cls,px,py,vars,life){
+    if(live>=MAX)return;
+    const s=document.createElement('span');s.className=cls;
     s.style.left=px+'px';s.style.top=py+'px';
-    s.style.fontSize=(burst?13+Math.random()*8:10+Math.random()*7)+'px';
-    s.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');
-    s.style.setProperty('--dy',(Math.sin(ang)*dist-10)+'px');
-    document.body.appendChild(s);setTimeout(()=>s.remove(),700);
+    for(const k in vars)s.style.setProperty(k,vars[k]);
+    document.body.appendChild(s);live++;
+    setTimeout(()=>{s.remove();live--;},life);
+  }
+  function droplet(px,py,burst){
+    const size=burst?5+Math.random()*7:4+Math.random()*6;
+    const ang=burst?(-Math.PI/2)+(Math.random()-.5)*2.2:0;
+    const dx=burst?Math.cos(ang)*(26+Math.random()*46):(Math.random()-.5)*16;
+    const up=burst?-(20+Math.random()*38):0;
+    const fall=burst?46+Math.random()*40:30+Math.random()*34;
+    spawn('water-drop',px,py,{
+      '--size':size.toFixed(1)+'px','--dx':dx.toFixed(1)+'px',
+      '--up':up.toFixed(1)+'px','--fall':fall.toFixed(1)+'px',
+      '--dur':(burst?.75+Math.random()*.3:.6+Math.random()*.3).toFixed(2)+'s'
+    },1100);
+  }
+  function ripple(px,py,big){
+    spawn('water-ripple',px,py,{'--r':(big?74:44)+'px'},900);
   }
   addEventListener('mousemove',e=>{
     mx=e.clientX;my=e.clientY;
     overCalc=!!(e.target.closest&&e.target.closest('.calc-card'));
-    if(overCalc){ring.classList.remove('on','hovering','pressed');return;}
+    if(overCalc){drop.classList.remove('on','hovering','pressed');return;}
     if(!shown){shown=true;x=mx;y=my;}
-    ring.classList.add('on');
-    ring.classList.toggle('hovering',!!(e.target.closest&&e.target.closest('button,a,input,select,.tab')));
+    drop.classList.add('on');
+    drop.classList.toggle('hovering',!!(e.target.closest&&e.target.closest('button,a,input,select,.tab')));
     const now=performance.now();
-    if(now-last>55){last=now;sparkle(mx,my,false);}
+    if(now-last>70){last=now;droplet(mx,my+8,false);}
+    if(now-lastRipple>420){lastRipple=now;ripple(mx,my,false);}
   },{passive:true});
   addEventListener('mousedown',e=>{
     if(e.target.closest&&e.target.closest('.calc-card'))return;
-    ring.classList.add('pressed');
-    for(let i=0;i<8;i++)sparkle(e.clientX,e.clientY,true);
+    drop.classList.add('pressed');
+    for(let i=0;i<12;i++)droplet(e.clientX,e.clientY,true);
+    ripple(e.clientX,e.clientY,true);
+    setTimeout(()=>ripple(e.clientX,e.clientY,false),140);
   });
-  addEventListener('mouseup',()=>ring.classList.remove('pressed'));
-  document.addEventListener('mouseleave',()=>ring.classList.remove('on','hovering','pressed'));
-  (function loop(){x+=(mx-x)*.22;y+=(my-y)*.22;
-    ring.style.transform='translate('+(x-19)+'px,'+(y-19)+'px)';
+  addEventListener('mouseup',()=>drop.classList.remove('pressed'));
+  document.addEventListener('mouseleave',()=>drop.classList.remove('on','hovering','pressed'));
+  (function loop(){x+=(mx-x)*.3;y+=(my-y)*.3;
+    const stretch=1+Math.min(.35,Math.hypot(mx-x,my-y)/160);
+    drop.style.transform='translate('+(x-11)+'px,'+(y-14)+'px) scaleY('+stretch.toFixed(3)+')';
     requestAnimationFrame(loop);})();
 })();

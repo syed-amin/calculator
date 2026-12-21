@@ -615,3 +615,31 @@ html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 2px 3px rgba(15,23
   .calc-card .keys.sci .key.op{font-size:1.18rem}
   .calc-card .keys.sci .key.eq{font-size:1.22rem}
 }
+
+/* ===== v12 water-drop mouse animation (replaces ring+sparkle) ===== */
+.mouse-ring,.mouse-sparkle,.mouse-dot,.mouse-trail{display:none!important}
+.mouse-drop{display:block!important;position:fixed;left:0;top:0;width:22px;height:28px;pointer-events:none;z-index:9999;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;will-change:transform;transform-origin:50% 20%}
+.mouse-drop::before{content:"";position:absolute;inset:0;border-radius:0 50% 50% 50%;transform:rotate(45deg) scale(.82);
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(186,230,253,.75) 28%,rgba(56,189,248,.55) 55%,rgba(168,85,247,.55) 82%,rgba(236,72,153,.6));
+  border:1px solid rgba(186,230,253,.85);
+  box-shadow:0 4px 14px rgba(56,189,248,.55),0 0 18px rgba(168,85,247,.45),inset -3px -4px 8px rgba(2,132,199,.35),inset 3px 3px 6px rgba(255,255,255,.65)}
+.mouse-drop i{position:absolute;left:6px;top:8px;width:6px;height:9px;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(.4px);transform:rotate(18deg)}
+.mouse-drop.on{opacity:1;visibility:visible}
+.mouse-drop.hovering::before{box-shadow:0 4px 18px rgba(6,182,212,.8),0 0 26px rgba(6,182,212,.65),inset -3px -4px 8px rgba(2,132,199,.35),inset 3px 3px 6px rgba(255,255,255,.75)}
+.mouse-drop.pressed::before{transform:rotate(45deg) scale(.68,.9)}
+.water-drop{position:fixed;z-index:9998;pointer-events:none;width:var(--size,7px);height:calc(var(--size,7px)*1.35);margin-left:calc(var(--size,7px)/-2);
+  border-radius:0 50% 50% 50%;transform:rotate(45deg);
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(125,211,252,.8) 45%,rgba(56,189,248,.55) 75%,rgba(168,85,247,.5));
+  border:1px solid rgba(186,230,253,.7);box-shadow:0 2px 8px rgba(56,189,248,.5),inset -1px -2px 4px rgba(2,132,199,.35);
+  animation:dropFall var(--dur,.7s) cubic-bezier(.3,.6,.6,1) both}
+@keyframes dropFall{
+  0%{opacity:0;transform:translate(0,0) rotate(45deg) scale(.5)}
+  18%{opacity:1}
+  45%{transform:translate(calc(var(--dx)*.6),var(--up)) rotate(45deg) scale(1,.92)}
+  100%{opacity:0;transform:translate(var(--dx),var(--fall)) rotate(45deg) scale(.85,1.15)}}
+.water-ripple{position:fixed;z-index:9997;pointer-events:none;width:14px;height:14px;margin:-7px;border-radius:50%;
+  border:2px solid rgba(56,189,248,.65);box-shadow:0 0 10px rgba(56,189,248,.35),inset 0 0 8px rgba(168,85,247,.3);
+  animation:rippleOut .85s ease-out both}
+@keyframes rippleOut{0%{opacity:.9;transform:scale(.35)}70%{opacity:.35}100%{opacity:0;transform:scale(calc(var(--r,44px)/14))}}
+@media(hover:none),(pointer:coarse){.mouse-drop,.water-drop,.water-ripple{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mouse-drop,.water-drop,.water-ripple{display:none!important}}
