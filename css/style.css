@@ -643,3 +643,9 @@ html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 2px 3px rgba(15,23
 @keyframes rippleOut{0%{opacity:.9;transform:scale(.35)}70%{opacity:.35}100%{opacity:0;transform:scale(calc(var(--r,44px)/14))}}
 @media(hover:none),(pointer:coarse){.mouse-drop,.water-drop,.water-ripple{display:none!important}}
 @media(prefers-reduced-motion:reduce){.mouse-drop,.water-drop,.water-ripple{display:none!important}}
+
+/* v13 no mouse animation, normal cursor */
+.mouse-ring,.mouse-sparkle,.mouse-dot,.mouse-trail,.mouse-drop,.water-drop,.drop-particle,.ripple-ring{display:none!important}
+*{cursor:auto}
+button,a,select,label{cursor:pointer}
+input{cursor:text}
