@@ -466,3 +466,12 @@ input:focus,select:focus{transform:translateY(-2px)}
  #panel-normal .history{max-height:320px}
 }
 @media(prefers-reduced-motion:reduce){#panel-normal .history-card{transition:none}}
+
+/* v7 gradient dot + trail mouse, off over calculator */
+.mouse-ring,.mouse-sparkle{display:none!important}
+.mouse-dot{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#a855f7,#06b6d4);pointer-events:none;z-index:200;opacity:0;transition:opacity .25s;will-change:transform}
+.mouse-dot.on{opacity:1}
+.mouse-trail{position:fixed;width:12px;height:12px;margin:-6px;border-radius:50%;background:linear-gradient(135deg,rgba(236,72,153,.55),rgba(168,85,247,.45),rgba(6,182,212,.55));pointer-events:none;z-index:199;animation:trailFade .52s ease-out both}
+@keyframes trailFade{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(.25)}}
+@media(hover:none),(pointer:coarse){.mouse-dot,.mouse-trail{display:none}}
+@media(prefers-reduced-motion:reduce){.mouse-dot,.mouse-trail{display:none}}
