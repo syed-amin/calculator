@@ -649,3 +649,4 @@ html[data-skin="casio"] .calc-card .key.op{--k-label-shadow:0 2px 3px rgba(15,23
 *{cursor:auto}
 button,a,select,label{cursor:pointer}
 input{cursor:text}
+.mouse-drop,.ripple{display:none!important}
