@@ -551,3 +551,15 @@ input:focus,select:focus{transform:translateY(-2px)}
   .calc-card .key{transition:none}
   .calc-card .key:hover{transform:none}
 }
+
+/* ===== v10 restore glowing ring + light dot + sparkle stars mouse ===== */
+.mouse-dot,.mouse-trail{display:none!important}
+.mouse-ring{display:block!important;position:fixed;left:0;top:0;width:38px;height:38px;border-radius:50%;border:2px solid rgba(168,85,247,.9);box-shadow:0 0 18px rgba(168,85,247,.65),inset 0 0 12px rgba(236,72,153,.4);pointer-events:none;z-index:9999;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s,border-color .25s,box-shadow .25s;will-change:transform}
+.mouse-ring i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#ec4899,#06b6d4);box-shadow:0 0 10px rgba(236,72,153,.95),0 0 4px #fff}
+.mouse-ring::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px dashed rgba(6,182,212,.65);animation:ringSpin 7s linear infinite}
+.mouse-ring.on{opacity:1;visibility:visible}
+.mouse-ring.hovering{border-color:rgba(6,182,212,.95);box-shadow:0 0 28px rgba(6,182,212,.8),inset 0 0 16px rgba(168,85,247,.5)}
+.mouse-ring.pressed{border-color:rgba(236,72,153,.98);box-shadow:0 0 36px rgba(236,72,153,.95)}
+.mouse-sparkle{display:block!important;position:fixed;z-index:9998;pointer-events:none;color:#e9d5ff;text-shadow:0 0 9px rgba(236,72,153,.95),0 0 3px #fff;transform:translate(-50%,-50%);animation:sparkleFly .65s ease-out both;line-height:1}
+@media(hover:none),(pointer:coarse){.mouse-ring,.mouse-sparkle{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mouse-ring,.mouse-sparkle{display:none!important}}
