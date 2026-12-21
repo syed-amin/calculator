@@ -173,6 +173,15 @@ function convertCurrency(){
 }
 ['curAmount','curFrom','curTo'].forEach(id=>document.getElementById(id).addEventListener('input',convertCurrency));
 $('#curSwap').addEventListener('click',()=>{[curFrom.value,curTo.value]=[curTo.value,curFrom.value];convertCurrency();});
+$('#curReset').addEventListener('click',e=>{
+  const btn=e.currentTarget;
+  btn.classList.remove('spinning');void btn.offsetWidth;btn.classList.add('spinning');
+  $('#curAmount').value='';
+  curFrom.value='USD';curTo.value='BDT';
+  $('#curResult').textContent='—';
+  $('#curRate').textContent='';
+  $('#curAmount').focus();
+});
 [['USD','BDT'],['BDT','USD'],['SAR','BDT'],['AED','BDT'],['GBP','BDT'],['EUR','BDT']].forEach(([a,b])=>{
   const btn=document.createElement('button');btn.textContent=a+' → '+b;
   btn.addEventListener('click',()=>{curFrom.value=a;curTo.value=b;convertCurrency();});
