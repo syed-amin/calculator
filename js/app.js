@@ -186,33 +186,13 @@ fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(d=>{
   else throw new Error('no rates');
 }).catch(()=>{$('#rateStatus').textContent='Offline — showing approximate saved rates.';});
 
-/* ---------- EMI / Loan ---------- */
+/* ---------- Count-up ---------- */
 function countUp(el,target,format){
   const start=parseFloat(el.dataset.val||'0'),t0=performance.now(),dur=550;
   function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=start+(target-start)*e;
     el.textContent=format(v);if(p<1)requestAnimationFrame(step);else el.dataset.val=target;}
   requestAnimationFrame(step);
 }
-const taka=n=>'৳'+Math.round(n).toLocaleString('en-IN');
-function calcEMI(){
-  const P=Math.max(0,parseFloat($('#emiAmount').value)||0);
-  const annual=Math.max(0,parseFloat($('#emiRate').value)||0);
-  const years=Math.max(0,parseFloat($('#emiYears').value)||0);
-  const n=Math.round(years*12),r=annual/1200;
-  const emi=n===0?0:(r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
-  const total=emi*n,interest=Math.max(0,total-P);
-  countUp($('#emiMonthly'),emi,taka);
-  $('#emiPrincipal').textContent=taka(P);
-  $('#emiInterest').textContent=taka(interest);
-  countUp($('#emiTotal'),total,taka);
-  $('#emiPrincipalBar').style.width=(total?P/total*100:100)+'%';
-}
-[['emiAmount','emiAmountRange'],['emiRate','emiRateRange'],['emiYears','emiYearsRange']].forEach(([num,range])=>{
-  const nEl=document.getElementById(num),rEl=document.getElementById(range);
-  nEl.addEventListener('input',()=>{rEl.value=nEl.value;calcEMI();});
-  rEl.addEventListener('input',()=>{nEl.value=rEl.value;calcEMI();});
-});
-calcEMI();
 
 /* ---------- Button ripple ---------- */
 document.addEventListener('click',e=>{
@@ -309,3 +289,63 @@ function recalcCGPA(){
 }
 $('#addSemester').addEventListener('click',addSemester);
 addSemester();
+
+/* ---------- Calculator design skins ---------- */
+const DESIGNS=[
+ {id:'classic',name:'Classic Black',desc:'Real black desk calculator'},
+ {id:'white',name:'White Minimal',desc:'Clean white, soft keys'},
+ {id:'neon',name:'Neon Cyber',desc:'Glowing cyber keys'},
+ {id:'retro',name:'Retro Vintage',desc:'Cream & orange old-school'},
+ {id:'glass',name:'Glass Purple',desc:'Purple glass premium'},
+ {id:'casio',name:'Solar Grey',desc:'Casio-style solar grey'}
+];
+const designModal=$('#designModal'),designGrid=$('#designGrid');
+function currentSkin(){return document.documentElement.dataset.skin||'classic';}
+function applySkin(id,announce){
+  const d=DESIGNS.find(x=>x.id===id)||DESIGNS[0];
+  document.documentElement.dataset.skin=d.id;
+  try{localStorage.setItem('calc-skin',d.id);}catch(e){}
+  $$('.skin-name').forEach(el=>el.textContent=d.name);
+  $$('.design-card').forEach(c=>{
+    const on=c.dataset.skin===d.id;
+    c.classList.toggle('selected',on);
+    c.setAttribute('aria-pressed',on?'true':'false');
+    const badge=c.querySelector('.design-check');if(badge)badge.hidden=!on;
+  });
+  if(announce)toast(d.name+' design applied');
+}
+DESIGNS.forEach(d=>{
+  const card=document.createElement('button');
+  card.type='button';card.className='design-card';card.dataset.skin=d.id;
+  card.innerHTML='<span class="design-check" hidden><i class="fa-solid fa-check"></i></span>'+
+    '<span class="mini-calc"><span class="mini-brand">CalcSuite</span><span class="mini-lcd">1234.5</span>'+
+    '<span class="mini-keys"><i>7</i><i>8</i><i>9</i><i class="op">÷</i><i>4</i><i>5</i><i>6</i><i class="op">×</i><i>1</i><i>2</i><i>3</i><i class="eq">=</i></span></span>'+
+    '<strong>'+d.name+'</strong><small>'+d.desc+'</small>';
+  card.addEventListener('click',()=>{applySkin(d.id,true);closeDesign();});
+  designGrid.appendChild(card);
+});
+function openDesign(){designModal.hidden=false;requestAnimationFrame(()=>designModal.classList.add('open'));$('#designClose').focus();}
+function closeDesign(){designModal.classList.remove('open');setTimeout(()=>{designModal.hidden=true;},220);}
+$('#designBtn').addEventListener('click',openDesign);
+$('#designClose').addEventListener('click',closeDesign);
+$('#designBackdrop').addEventListener('click',closeDesign);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!designModal.hidden)closeDesign();});
+applySkin(currentSkin(),false);
+
+/* ---------- Mouse gradient dot + fading trail ---------- */
+(function(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const dot=$('#mouseDot');let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,last=0,shown=false;
+  addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    if(!shown){shown=true;x=mx;y=my;dot.classList.add('on');}
+    const now=performance.now();
+    if(now-last>16){last=now;
+      const t=document.createElement('span');t.className='mouse-trail';
+      t.style.left=mx+'px';t.style.top=my+'px';document.body.appendChild(t);
+      setTimeout(()=>t.remove(),520);}
+  },{passive:true});
+  document.addEventListener('mouseleave',()=>dot.classList.remove('on'));
+  (function loop(){x+=(mx-x)*.38;y+=(my-y)*.38;dot.style.transform='translate('+(x-8)+'px,'+(y-8)+'px)';requestAnimationFrame(loop);})();
+})();

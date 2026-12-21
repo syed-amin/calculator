@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculator Suite — Created by Syed Amin Hussain</title>
-<meta name="description" content="Normal, Scientific, Age, Currency, EMI and CGPA calculators in one beautiful animated app. Created by Syed Amin Hussain.">
+<meta name="description" content="Normal, Scientific, Age, Currency and CGPA calculators in one beautiful animated app. Created by Syed Amin Hussain.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%237c3aed'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>÷</text></svg>">
-<script>(function(){try{var t=localStorage.getItem('calc-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('calc-theme');if(t)document.documentElement.setAttribute('data-theme',t);var s=localStorage.getItem('calc-skin');if(s)document.documentElement.setAttribute('data-skin',s);}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -18,6 +18,15 @@
 <header class="nav-wrap">
   <nav class="nav container">
     <a class="logo" href="#"><span class="logo-mark"><i class="fa-solid fa-calculator"></i></span> Calc<span class="grad">Suite</span></a>
+    <div class="tabs nav-tabs" role="tablist" aria-label="Calculator tools">
+    <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+    <button class="tab active" data-tab="normal" role="tab"><i class="fa-solid fa-calculator"></i><span>Normal</span></button>
+    <button class="tab" data-tab="scientific" role="tab"><i class="fa-solid fa-square-root-variable"></i><span>Scientific</span></button>
+    <button class="tab" data-tab="age" role="tab"><i class="fa-solid fa-cake-candles"></i><span>Age</span></button>
+    <button class="tab" data-tab="currency" role="tab"><i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span></button>
+    <button class="tab" data-tab="cgpa" role="tab"><i class="fa-solid fa-graduation-cap"></i><span>CGPA</span></button>
+  </div>
+    <button class="design-btn" id="designBtn" type="button"><i class="fa-solid fa-palette"></i><span>Design</span></button>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch dark / light mode" title="Dark / Light mode"><i class="fa-solid fa-moon"></i></button>
   </nav>
 </header>
@@ -26,23 +35,15 @@
   <section class="hero reveal">
     <p class="eyebrow">All-in-One Calculator</p>
     <h1>Every calculation,<br><span class="grad">one beautiful place.</span></h1>
-    <p class="hero-sub">Normal &amp; Scientific calculator, Age, Currency, EMI loan and a Bangladesh university CGPA calculator — fast, animated and free.</p>
+    <p class="hero-sub">Normal &amp; Scientific calculator, Age, Currency and a Bangladesh university CGPA calculator — with realistic calculator designs — fast, animated and free.</p>
   </section>
 
-  <div class="tabs reveal" role="tablist" aria-label="Calculator tools">
-    <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
-    <button class="tab active" data-tab="normal" role="tab"><i class="fa-solid fa-calculator"></i><span>Normal</span></button>
-    <button class="tab" data-tab="scientific" role="tab"><i class="fa-solid fa-square-root-variable"></i><span>Scientific</span></button>
-    <button class="tab" data-tab="age" role="tab"><i class="fa-solid fa-cake-candles"></i><span>Age</span></button>
-    <button class="tab" data-tab="currency" role="tab"><i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span></button>
-    <button class="tab" data-tab="emi" role="tab"><i class="fa-solid fa-hand-holding-dollar"></i><span>EMI</span></button>
-    <button class="tab" data-tab="cgpa" role="tab"><i class="fa-solid fa-graduation-cap"></i><span>CGPA</span></button>
-  </div>
 
   <!-- NORMAL -->
   <section class="panel active" id="panel-normal">
     <div class="calc-layout">
       <div class="card calc-card">
+        <div class="calc-brand"><span class="brand-name">CalcSuite</span><span class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="skin-name">Classic Black</span></div>
         <div class="display"><div class="display-expr" id="nExpr">&nbsp;</div><div class="display-main" id="nDisplay">0</div></div>
         <div class="keys" id="nKeys">
           <button class="key fn danger" data-act="clear">AC</button>
@@ -58,7 +59,6 @@
           <button class="key" data-ins="(">(</button><button class="key" data-ins="0">0</button><button class="key" data-ins=".">.</button>
           <button class="key eq" data-act="equals">=</button>
         </div>
-        <p class="hint">Keyboard supported — type numbers, + − * / % Enter, Backspace, Esc</p>
       </div>
       <aside class="card history-card">
         <div class="history-head"><h3><i class="fa-solid fa-clock-rotate-left"></i> History</h3><button class="mini-btn" id="clearHistory">Clear</button></div>
@@ -70,6 +70,7 @@
   <!-- SCIENTIFIC -->
   <section class="panel" id="panel-scientific">
     <div class="card calc-card wide">
+      <div class="calc-brand"><span class="brand-name">CalcSuite</span><span class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="skin-name">Classic Black</span></div>
       <div class="display"><div class="display-expr" id="sExpr">&nbsp;</div><div class="display-main" id="sDisplay">0</div></div>
       <div class="sci-top">
         <button class="mini-btn active" id="degBtn">DEG</button>
@@ -138,30 +139,6 @@
     </div>
   </section>
 
-  <!-- EMI -->
-  <section class="panel" id="panel-emi">
-    <div class="card tool-card">
-      <h2><i class="fa-solid fa-hand-holding-dollar"></i> EMI / Loan Calculator</h2>
-      <div class="emi-grid">
-        <div class="emi-controls">
-          <label>Loan amount (৳)<input type="number" id="emiAmount" value="500000" min="0" step="1000"></label>
-          <input type="range" id="emiAmountRange" min="10000" max="5000000" step="10000" value="500000" aria-label="Loan amount slider">
-          <label>Interest rate (% / year)<input type="number" id="emiRate" value="12" min="0" step="0.1"></label>
-          <input type="range" id="emiRateRange" min="1" max="30" step="0.5" value="12" aria-label="Interest rate slider">
-          <label>Tenure (years)<input type="number" id="emiYears" value="5" min="1" max="30" step="1"></label>
-          <input type="range" id="emiYearsRange" min="1" max="30" step="1" value="5" aria-label="Tenure slider">
-        </div>
-        <div class="emi-result">
-          <span class="cgpa-label">Monthly EMI</span>
-          <strong class="emi-value" id="emiMonthly">৳0</strong>
-          <div class="emi-bar"><span id="emiPrincipalBar"></span></div>
-          <div class="emi-legend"><span><i class="dot principal"></i>Principal <strong id="emiPrincipal">৳0</strong></span><span><i class="dot interest"></i>Interest <strong id="emiInterest">৳0</strong></span></div>
-          <div class="stat"><strong id="emiTotal">৳0</strong><span>Total payment</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- CGPA -->
   <section class="panel" id="panel-cgpa">
     <div class="grading-card">
@@ -197,7 +174,17 @@
   <p>© 2026 CalcSuite · <strong>Created by Syed Amin Hussain</strong></p>
   <p><a href="https://syed-amin.github.io/" target="_blank" rel="noopener">syed-amin.github.io</a></p>
 </footer>
+
+<div class="design-modal" id="designModal" hidden role="dialog" aria-modal="true" aria-label="Choose calculator design">
+  <div class="design-backdrop" id="designBackdrop"></div>
+  <div class="design-sheet">
+    <div class="design-head"><div><h2>Calculator Design</h2><p>Choose a realistic calculator style — it applies to Normal &amp; Scientific.</p></div>
+    <button class="design-close" id="designClose" aria-label="Close design picker">×</button></div>
+    <div class="design-grid" id="designGrid"></div>
+  </div>
+</div>
+<div class="mouse-dot" id="mouseDot" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
